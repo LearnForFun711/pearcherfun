@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排比與對偶挑戰</title>
+    <style>
+        /* 與metaphor.html相同的樣式 */
+        :root { --primary-color: #007bff; --primary-dark: #0056b3; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f0f7ff; --dark-text: #343a40; }
+        body { font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: var(--light-bg); color: var(--dark-text); text-align: center; padding: 20px 0; }
+        .container { background-color: #ffffff; padding: 30px 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); width: 90%; max-width: 700px; }
+        h1 { color: var(--primary-dark); margin-bottom: 15px; }
+        p { font-size: 1.1em; color: #555; margin-bottom: 25px; }
+        .btn { padding: 15px 30px; font-size: 1.3em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; transition: all 0.3s ease; text-decoration: none; }
+        .btn:hover { background-color: var(--primary-dark); transform: translateY(-3px); }
+        .quit-btn {
+            background-color: #6c757d;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            align-self: center;
+        }
+        .quit-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Intro Screen */
+        .rules-box {
+            text-align: left;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        .rule-item {
+            margin-bottom: 15px;
+        }
+        .rule-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        /* Game Screen */
+        #game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        #score-display { color: var(--primary-color); }
+        #lives-container { display: flex; gap: 5px; }
+        .heart-icon { width: 28px; height: 28px; fill: var(--danger-color); transition: fill 0.5s ease; }
+        .heart-icon.lost { fill: #ccc; }
+        #timer-container { width: 100%; height: 20px; background-color: #e9ecef; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        #timer-bar { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 10px; transition: width 0.1s linear, background-color 0.5s; }
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+        .option-btn:disabled { background-color: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        #feedback-container { margin-top: 25px; padding: 15px; border-radius: 10px; min-height: 50px; }
+        #feedback { font-size: 1.4em; font-weight: bold; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+        #explanation-box { display: none; margin-top: 15px; padding: 20px; background-color: var(--dark-text); color: #ffffff; border-radius: 10px; font-size: 1.1em; line-height: 1.7; text-align: left; }
+        #history-log { margin-top: 20px; max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item p { margin: 5px 0; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="container">
+        <h1>玩法介紹：排比與對偶</h1>
+        <div class="rules-box">
+            <div class="rule-item">
+                <h3>排比 (Parallelism)</h3>
+                <p>用三個或以上結構相似、語氣一致、意思相關的詞組或句子，來表達相似的內容。目的是加強語氣、使條理清晰。</p>
+            </div>
+            <div class="rule-item">
+                <h3>對偶 (Antithesis / Couplet)</h3>
+                <p>用兩個字數相等、結構相同或相似的詞組或句子，成雙成對地表達相關、相似或相反的意思。講求文字的對稱美。</p>
+            </div>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="startGame()" class="btn" style="margin-right: 10px;">開始挑戰</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="container" style="display: none;">
+        <h1>排比與對偶挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/10</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('排比')">排比</button>
+            <button class="option-btn" onclick="checkAnswer('對偶')">對偶</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>排比與對偶挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { sentence: '春天來了，花兒開了，鳥兒叫了。', type: '排比', explanation: '這是「排比」(Parallelism)，使用了三個結構相似（主語+動詞+了）的短句並列，用來描寫春天生機勃勃的景象。' },
+            { sentence: '我愛你的善良，我愛你的勇敢，我愛你的真誠。', type: '排比', explanation: '這是「排比」(Parallelism)，重複使用「我愛你的...」句式，並列三個特質，有效且強烈地表達了愛慕之情。' },
+            { sentence: '有志者，事竟成；苦心人，天不負。', type: '對偶', explanation: '這是「對偶」(Antithesis)，兩個分句「有志者，事竟成」和「苦心人，天不負」字數相等、結構相似。這句俗語鼓勵人們只要有決心和毅力，事情終將成功。' },
+            { sentence: '山高水長，情深義重。', type: '對偶', explanation: '這是「對偶」(Couplet)，「山高水長」和「情深義重」在結構和字數上相對應，都是四個字的短句，常用來形容情誼像山水一樣深厚、源遠流長。' },
+            { sentence: '不經一番寒徹骨，怎得梅花撲鼻香？', type: '對偶', explanation: '這是「對偶」(Antithesis)，出自唐代黃檗禪師的《上堂開示頌》。上下兩句結構相對，意思是若沒有經歷過刺骨的寒冬，怎能聞到梅花的芬芳？比喻不經過艱苦的磨練，就無法取得成功。' },
+            { sentence: '橫眉冷對千夫指，俯首甘為孺子牛。', type: '對偶', explanation: '這是「對偶」(Antithesis)，出自魯迅的詩《自嘲》。上下兩句結構相對、意思相反，鮮明地表達了作者愛憎分明的立場和甘為人民服務的奉獻精神。' },
+            { sentence: '燕子去了，有再來的時候；楊柳枯了，有再青的時候；桃花謝了，有再開的時候。', type: '排比', explanation: '這是「排比」(Parallelism)，出自朱自清《匆匆》。作者用三個結構相同的句子，並列自然界循環往復的現象，藉此感嘆人類時光一去不返。' },
+            { sentence: '讀書破萬卷，下筆如有神。', type: '對偶', explanation: '這是「對偶」(Couplet)，出自唐代詩人杜甫的詩句。上下兩句字數相等、結構相似，意思是只要讀過大量的書籍，寫起文章來就會得心應手，如有神助。' },
+            { sentence: '人生自古誰無死，留取丹心照汗青。', type: '對偶', explanation: '這是「對偶」(Antithesis)，出自南宋文天祥的《過零丁洋》。上下兩句結構相對，表達了作者視死如歸、為國盡忠的決心。「汗青」指史書。' },
+            { sentence: '國破山河在，城春草木深。', type: '對偶', explanation: '這是「對偶」(Couplet)，出自唐代杜甫的《春望》。上下兩句字數相等、結構相似，描寫了國家殘破但山河依舊，都城春日草木茂盛的荒涼景象。' },
+            // 新增題目
+            { sentence: '海闊憑魚躍，天高任鳥飛。', type: '對偶', explanation: '這是「對偶」。比喻在廣闊的天地裡，可以自由地施展才能。' },
+            { sentence: '浮雲遊子意，落日故人情。', type: '對偶', explanation: '這是「對偶」，出自李白的《送友人》。用天上的浮雲和傍晚的落日，來比喻遊子漂泊的心和與故人離別的情感。' },
+            { sentence: '感時花濺淚，恨別鳥驚心。', type: '對偶', explanation: '這是「對偶」，出自杜甫的《春望》。描寫詩人因感傷時局而見花落淚，因內心悲憤而聽鳥鳴驚心。' },
+            { sentence: '無邊落木蕭蕭下，不盡長江滾滾來。', type: '對偶', explanation: '這是「對偶」，出自杜甫的《登高》。描寫了秋天落葉紛紛和長江波濤洶湧的壯闊景象。' },
+            { sentence: '我們的生活充滿陽光，充滿希望，充滿歡笑。', type: '排比', explanation: '這是「排比」，用三個「充滿...」的結構，層層遞進地描寫生活的美好。' },
+            { sentence: '他是一個有理想的人，一個有道德的人，一個有文化的人，一個有紀律的人。', type: '排比', explanation: '這是「排比」，用四個結構相同的短語，列舉出一個人的優秀品質。' },
+            { sentence: '無論是嚴寒，無論是酷暑，無論是風雨，他都堅持鍛鍊。', type: '排比', explanation: '這是「排比」，用三個「無論是...」的結構，強調了他不畏艱難、持之以恆的精神。' },
+            { sentence: '虛心使人進步，驕傲使人落後。', type: '對偶', explanation: '這是「對偶」，也是對比。兩個分句結構相同、字數相等，意思相反，形成鮮明對照。' },
+            { sentence: '綠水本無憂，因風皺面；青山原不老，為雪白頭。', type: '對偶', explanation: '這是「對偶」，也是擬人。上下句結構工整，字數相等，描寫生動有趣。' },
+            { sentence: '書山有路勤為徑，學海無涯苦作舟。', type: '對偶', explanation: '這是「對偶」，這句勵志名言比喻學習就像登山和航海，必須勤奮和刻苦才能到達頂峰。' },
+        ];
+        
+        let unaskedQuestions = []; let currentQuestion = {}; let score = 0; let wrongAnswers = 0; let questionNumber = 0; let gameHistory = []; let timerInterval; let timeRemaining; let currentTimerDuration;
+        const MAX_WRONG_ANSWERS = 3; const MAX_QUESTIONS = 10; const INITIAL_TIMER_DURATION = 15000; const MIN_TIMER_DURATION = 5000; const TIMER_DECREMENT = 500; const DELAY_CORRECT = 3000; const DELAY_INCORRECT = 7000;
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
+        
+        function startGame() {
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            init();
+        }
+
+        function init() { unaskedQuestions = [...questions]; score = 0; wrongAnswers = 0; questionNumber = 0; gameHistory = []; currentTimerDuration = INITIAL_TIMER_DURATION; document.querySelectorAll('.heart-icon').forEach(heart => { heart.classList.remove('lost'); }); loadQuestion(); }
+        function loadQuestion() { if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) { endGame(); return; } questionNumber++; feedback.textContent = ''; feedback.className = ''; explanationBox.style.display = 'none'; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false); updateStats(); const randomIndex = Math.floor(Math.random() * unaskedQuestions.length); currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0]; sentenceBox.textContent = currentQuestion.sentence; startTimer(); }
+        function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
+        function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
+        function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        // window.onload = init; // 改為由按鈕啟動
+    </script>
+</body>
+</html>

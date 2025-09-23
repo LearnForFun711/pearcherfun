@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>設問反問疑問挑戰</title>
+    <style>
+        /* 與metaphor.html相同的樣式 */
+        :root { --primary-color: #007bff; --primary-dark: #0056b3; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f0f7ff; --dark-text: #343a40; }
+        body { font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: var(--light-bg); color: var(--dark-text); text-align: center; padding: 20px 0; }
+        .container { background-color: #ffffff; padding: 30px 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); width: 90%; max-width: 700px; }
+        h1 { color: var(--primary-dark); margin-bottom: 15px; }
+        p { font-size: 1.1em; color: #555; margin-bottom: 25px; }
+        .btn { padding: 15px 30px; font-size: 1.3em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; transition: all 0.3s ease; text-decoration: none; }
+        .btn:hover { background-color: var(--primary-dark); transform: translateY(-3px); }
+        
+        .quit-btn {
+            background-color: #6c757d;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            align-self: center;
+        }
+        .quit-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Intro Screen */
+        .rules-box {
+            text-align: left;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        .rule-item {
+            margin-bottom: 15px;
+        }
+        .rule-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        #game-stats { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; font-weight: bold; margin-bottom: 15px; }
+        #score-display { color: var(--primary-color); }
+        #lives-container { display: flex; gap: 5px; }
+        .heart-icon { width: 28px; height: 28px; fill: var(--danger-color); transition: fill 0.5s ease; }
+        .heart-icon.lost { fill: #ccc; }
+        #timer-container { width: 100%; height: 20px; background-color: #e9ecef; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        #timer-bar { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 10px; transition: width 0.1s linear, background-color 0.5s; }
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+        .option-btn:disabled { background-color: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        #feedback-container { margin-top: 25px; padding: 15px; border-radius: 10px; min-height: 50px; }
+        #feedback { font-size: 1.4em; font-weight: bold; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+        #explanation-box { display: none; margin-top: 15px; padding: 20px; background-color: var(--dark-text); color: #ffffff; border-radius: 10px; font-size: 1.1em; line-height: 1.7; text-align: left; }
+        #history-log { margin-top: 20px; max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item p { margin: 5px 0; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="container">
+        <h1>玩法介紹：設問、反問、疑問</h1>
+        <div class="rules-box">
+            <div class="rule-item">
+                <h3>疑問 (Interrogation)</h3>
+                <p>心中確實存有疑惑，不知道答案而發問。目的是尋求真實的解答。</p>
+            </div>
+            <div class="rule-item">
+                <h3>設問 (Hypophora)</h3>
+                <p>心中早有答案，為了引發讀者注意和思考而自問自答，或只問不答，以突出某個重點。</p>
+            </div>
+            <div class="rule-item">
+                <h3>反問 (Rhetorical Question)</h3>
+                <p>答案就在問題的反面，用問句的形式表達肯定或否定的觀點，語氣比一般陳述句更強烈。</p>
+            </div>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="startGame()" class="btn" style="margin-right: 10px;">開始挑戰</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="container" style="display: none;">
+        <h1>設問反問疑問挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/20</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('設問')">設問</button>
+            <button class="option-btn" onclick="checkAnswer('反問')">反問</button>
+            <button class="option-btn" onclick="checkAnswer('疑問')">疑問</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>設問反問疑問挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        // 加載設問反問疑問類別的問題集
+        const questions = [
+            { sentence: '難道這就是我們想要的結果嗎？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，語氣強烈，答案就在問題的反面，即「這不是我們想要的結果」。' },
+            { sentence: '這樣的社會，公平嗎？正義嗎？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，用連續提問的方式，強烈地表達「這樣的社會不公平，不正義」的看法。' },
+            { sentence: '誰不希望自己的孩子有一個美好的未來？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，實際上表達「每個人都希望自己的孩子有一個美好的未來」的肯定意思，比陳述句更有力。' },
+            { sentence: '如此美景，怎能不讓人陶醉？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，用否定的形式表達強烈的肯定，意思是「如此美景，一定會讓人陶醉」。' },
+            { sentence: '現在的年輕人，哪個不是拼命工作？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，答案是肯定的，即「現在的年輕人都在拼命工作」。' },
+            { sentence: '但，究竟什麼是真正的幸福呢？', type: '設問', explanation: '這是「設問」(Hypophora)，作者明知故問，目的是引發讀者對「幸福」這個主題的深入思考，下文通常會對此展開論述。' },
+            { sentence: '教育的目的是什麼？是培養獨立思考的人，還是聽話的工具？', type: '設問', explanation: '這是「設問」(Hypophora)，作者提出問題後，提供了兩個選項，引導讀者對教育的真正目的進行思辨。' },
+            { sentence: '人生的意義何在？或許在於每個平凡日子裡的不平凡。', type: '設問', explanation: '這是「設問」(Hypophora)，作者提出問題後自己給出了一個可能的答案，是典型的自問自答，用以啟發讀者。' },
+            { sentence: '我們為何要讀書？因為書籍是人類進步的階梯。', type: '設問', explanation: '這是「設問」(Hypophora)，作者提出「為何要讀書」的問題後自己給出答案。「書籍是人類進步的階梯」是作家高爾基的名言，強調了讀書對推動個人與社會發展的重要性。' },
+            { sentence: '科技發展的邊界在哪裡？這是我們必須共同思考的問題。', type: '設問', explanation: '這是「設問」(Hypophora)，作者提出問題引發讀者思考，雖然沒有給出明確答案，但其目的是引導公眾共同探索這個議題。' },
+            { sentence: '你知道地球上最大的海洋是哪一個嗎？', type: '疑問', explanation: '這是「疑問」(Interrogation)，提問者心中沒有預設答案，是單純地提出問題以尋求事實。' },
+            { sentence: '請問圖書館幾點關門？', type: '疑問', explanation: '這是「疑問」(Interrogation)，純粹是為了詢問事實信息，沒有任何修辭效果。' },
+            { sentence: '你覺得這部電影怎麼樣？', type: '疑問', explanation: '這是「疑問」(Interrogation)，是真正想知道對方對電影的評價，沒有預設立場或答案。' },
+            { sentence: '明天會下雨嗎？我該帶傘嗎？', type: '疑問', explanation: '這是「疑問」(Interrogation)，提問者真的不知道答案，希望獲取天氣預報或建議。' },
+            { sentence: '我們該如何解決這個數學題？', type: '疑問', explanation: '這是「疑問」(Interrogation)，是真誠地提出問題，希望找到解決方法。' },
+            { sentence: '你相信這世上有鬼嗎？', type: '疑問', explanation: '這是「疑問」(Interrogation)，提問者真心想知道對方的看法，沒有隱含預設答案。' },
+            { sentence: '這樣辛苦工作值得嗎？', type: '疑問', explanation: '這是「疑問」(Interrogation)，表達內心的疑惑並尋求他人的看法或答案，沒有明顯的預設立場。' },
+            { sentence: '古人為什麼要寫詩？', type: '設問', explanation: '這是「設問」(Hypophora)，提出一個問題來引發讀者對文學創作動機的思考，在文章中通常會有所探討或給出答案。' },
+            { sentence: '還有誰比媽媽更關心我們的成長？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，用提問的方式表達「沒有人比媽媽更關心我們的成長」這個肯定的意思。' },
+            { sentence: '人生難道就只有成功才有價值嗎？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，用來表達「人生不只有成功才有價值」的多元價值觀看法。' },
+            // 新增題目
+            { sentence: '如果沒有空氣和水，生物能生存嗎？', type: '反問', explanation: '這是「反問」，答案就在問題的反面，即「沒有空氣和水，生物不能生存」。' },
+            { sentence: '這件衣服多少錢？', type: '疑問', explanation: '這是「疑問」，提問者是真的不知道價格，想尋求答案。' },
+            { sentence: '什麼是愛？愛是恆久忍耐，又有恩慈。', type: '設問', explanation: '這是「設問」，先提出問題，然後自己給出一個充滿哲理的答案。' },
+            { sentence: '難道我會騙你嗎？', type: '反問', explanation: '這是「反問」，用來加強語氣，表達「我不會騙你」的肯定意思。' },
+            { sentence: '今天天氣如何？', type: '疑問', explanation: '這是「疑問」，一個純粹想知道天氣狀況的問題。' },
+            { sentence: '人是為了什麼而活？不同的人有不同的答案。', type: '設問', explanation: '這是「設問」，提出一個宏大的問題，並指出答案的多元性，引發讀者深思。' },
+            { sentence: '面對這樣的挑釁，我們豈能默不作聲？', type: '反問', explanation: '這是「反問」，強烈表達「我們不能默不作聲」的立場。' },
+            { sentence: '你是從哪裡來的？', type: '疑問', explanation: '這是「疑問」，一個簡單的詢問，想知道對方的來源地。' },
+            { sentence: '何謂「仁」？孔子說：「克己復禮為仁。」', type: '設問', explanation: '這是「設問」，引用經典，先問後答，達到解釋概念的目的。' },
+            { sentence: '天下哪有不勞而獲的事？', type: '反問', explanation: '這是「反問」，用來強調「天下沒有不勞而獲的事」這個道理。' },
+            { sentence: '這道菜好吃嗎？', type: '疑問', explanation: '這是「疑問」，想知道對方對食物的真實評價。' },
+            { sentence: '宇宙的外面是什麼？這個問題至今無人能解。', type: '設問', explanation: '這是「設問」，提出一個目前無法解答的問題，引發讀者對未知世界的好奇。' },
+            { sentence: '你難道看不出他很傷心嗎？', type: '反問', explanation: '這是「反問」，意思是「你應該看得出他很傷心」，帶有責備或提醒的語氣。' },
+            { sentence: '這本書的作者是誰？', type: '疑問', explanation: '這是「疑問」，單純地詢問書籍的作者信息。' },
+            { sentence: '怎樣才能學好語文？多讀、多寫、多思考而已。', type: '設問', explanation: '這是「設問」，用自問自答的方式，給出學習語文的建議。' },
+            { sentence: '若非一番寒徹骨，哪得梅花撲鼻香？', type: '反問', explanation: '這是「反問」，出自黃檗禪師的詩，意思是「若沒有經歷刺骨的寒冬，就聞不到梅花的芬芳」，強調了磨練的重要性。' },
+            { sentence: '你今天功課做完了嗎？', type: '疑問', explanation: '這是「疑問」，一個直接的發問，想知道功課的完成情況。' },
+            { sentence: '到底要怎樣，你們才滿意？', type: '疑問', explanation: '這是「疑問」，雖然帶有情緒，但提問者確實想知道對方的要求。' },
+            { sentence: '一寸光陰一寸金，寸金難買寸光陰。然則，我們如何把握時間呢？', type: '設問', explanation: '這是「設問」，在引用諺語後，提出一個引導性的問題，讓讀者思考如何行動。' },
+            { sentence: '這難道不是一個奇蹟嗎？', type: '反問', explanation: '這是「反問」，用來強調「這就是一個奇蹟」。' },
+        ];
+        
+        // 複製遊戲邏輯
+        let unaskedQuestions = []; let currentQuestion = {}; let score = 0; let wrongAnswers = 0; let questionNumber = 0; let gameHistory = []; let timerInterval; let timeRemaining; let currentTimerDuration;
+        const MAX_WRONG_ANSWERS = 3; const MAX_QUESTIONS = 20; const INITIAL_TIMER_DURATION = 15000; const MIN_TIMER_DURATION = 5000; const TIMER_DECREMENT = 500; const DELAY_CORRECT = 3000; const DELAY_INCORRECT = 7000;
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
+        
+        function startGame() {
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            init();
+        }
+
+        function init() { unaskedQuestions = [...questions]; score = 0; wrongAnswers = 0; questionNumber = 0; gameHistory = []; currentTimerDuration = INITIAL_TIMER_DURATION; document.querySelectorAll('.heart-icon').forEach(heart => { heart.classList.remove('lost'); }); loadQuestion(); }
+        function loadQuestion() { if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) { endGame(); return; } questionNumber++; feedback.textContent = ''; feedback.className = ''; explanationBox.style.display = 'none'; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false); updateStats(); const randomIndex = Math.floor(Math.random() * unaskedQuestions.length); currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0]; sentenceBox.textContent = currentQuestion.sentence; startTimer(); }
+        function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
+        function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
+        function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        // window.onload = init; // 改為由按鈕啟動
+    </script>
+</body>
+</html>

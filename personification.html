@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>擬人與對比挑戰</title>
+    <style>
+        /* 與metaphor.html相同的樣式 */
+        :root { --primary-color: #007bff; --primary-dark: #0056b3; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f0f7ff; --dark-text: #343a40; }
+        body { font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: var(--light-bg); color: var(--dark-text); text-align: center; padding: 20px 0; }
+        .container { background-color: #ffffff; padding: 30px 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); width: 90%; max-width: 700px; }
+        h1 { color: var(--primary-dark); margin-bottom: 15px; }
+        p { font-size: 1.1em; color: #555; margin-bottom: 25px; }
+        .btn { padding: 15px 30px; font-size: 1.3em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; transition: all 0.3s ease; text-decoration: none; }
+        .btn:hover { background-color: var(--primary-dark); transform: translateY(-3px); }
+        .quit-btn {
+            background-color: #6c757d;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            align-self: center;
+        }
+        .quit-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Game Screen */
+        #game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        #score-display { color: var(--primary-color); }
+        #lives-container { display: flex; gap: 5px; }
+        .heart-icon { width: 28px; height: 28px; fill: var(--danger-color); transition: fill 0.5s ease; }
+        .heart-icon.lost { fill: #ccc; }
+        #timer-container { width: 100%; height: 20px; background-color: #e9ecef; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        #timer-bar { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 10px; transition: width 0.1s linear, background-color 0.5s; }
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+        .option-btn:disabled { background-color: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        #feedback-container { margin-top: 25px; padding: 15px; border-radius: 10px; min-height: 50px; }
+        #feedback { font-size: 1.4em; font-weight: bold; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+        #explanation-box { display: none; margin-top: 15px; padding: 20px; background-color: var(--dark-text); color: #ffffff; border-radius: 10px; font-size: 1.1em; line-height: 1.7; text-align: left; }
+        #history-log { margin-top: 20px; max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item p { margin: 5px 0; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Game Screen -->
+    <div id="game-screen" class="container">
+        <h1>擬人與對比挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/10</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('擬人')">擬人</button>
+            <button class="option-btn" onclick="checkAnswer('對比')">對比</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>擬人與對比挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { sentence: '春風吹過臉頰，輕輕地撫摸著大地。', type: '擬人', explanation: '這是「擬人」，賦予「春風」人的動作「撫摸」，使自然現象具有人的特徵。擬人是把事物當成人來描寫，賦予人的特徵或行為。' },
+            { sentence: '小花點點頭，向太陽微笑。', type: '擬人', explanation: '這是「擬人」，把「小花」擬人化，賦予人的動作「點頭」和「微笑」，讓畫面充滿生機與童趣。' },
+            { sentence: '理想很豐滿，現實很骨感。', type: '對比', explanation: '這是「對比」，「豐滿的理想」與「骨感的現實」形成強烈對比。這是一句流行語，生動地表達了理想與現實之間的巨大差距。' },
+            { sentence: '富人嫌錢多，窮人嫌錢少。', type: '對比', explanation: '這是「對比」，通過富人與窮人對錢的不同態度形成鮮明對比，突出人生百態。對比是把兩種相反或差異明顯的事物放在一起，突出特點。' },
+            { sentence: '太陽懶洋洋地躺在雲床上。', type: '擬人', explanation: '這是「擬人」，把「太陽」描繪成有人的狀態「懶洋洋」和動作「躺」，讓天空的景象變得悠閒而有趣。' },
+            { sentence: '月亮害羞地躲在雲後面。', type: '擬人', explanation: '這是「擬人」，賦予「月亮」人的情感「害羞」和行為「躲」，讓夜空顯得更加溫柔和神秘。' },
+            { sentence: '昨天還寒風刺骨，今天已陽光明媚。', type: '對比', explanation: '這是「對比」，通過昨天與今天的天氣差異形成對比，突出變化之快。' },
+            { sentence: '科技讓世界變小，卻讓人與人的距離變大。', type: '對比', explanation: '這是「對比」，「世界變小」與「距離變大」形成對比，揭示科技發展帶來的矛盾現象，引人深思。' },
+            { sentence: '星星眨著眼睛，靜靜地看著人間。', type: '擬人', explanation: '這是「擬人」，賦予「星星」人的動作「眨眼睛」和「看」，使夜空人格化，充滿了寧靜和詩意。' },
+            { sentence: '白天喧囂熱鬧，夜晚寂靜安詳。', type: '對比', explanation: '這是「對比」，通過「白天的喧囂」與「夜晚的寂靜」形成對比，描繪城市在不同時間的不同面貌。' },
+        ];
+        
+        let unaskedQuestions = []; let currentQuestion = {}; let score = 0; let wrongAnswers = 0; let questionNumber = 0; let gameHistory = []; let timerInterval; let timeRemaining; let currentTimerDuration;
+        const MAX_WRONG_ANSWERS = 3; const MAX_QUESTIONS = 10; const INITIAL_TIMER_DURATION = 15000; const MIN_TIMER_DURATION = 5000; const TIMER_DECREMENT = 500; const DELAY_CORRECT = 3000; const DELAY_INCORRECT = 7000;
+        const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
+        function init() { unaskedQuestions = [...questions]; score = 0; wrongAnswers = 0; questionNumber = 0; gameHistory = []; currentTimerDuration = INITIAL_TIMER_DURATION; document.querySelectorAll('.heart-icon').forEach(heart => { heart.classList.remove('lost'); }); loadQuestion(); }
+        function loadQuestion() { if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) { endGame(); return; } questionNumber++; feedback.textContent = ''; feedback.className = ''; explanationBox.style.display = 'none'; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false); updateStats(); const randomIndex = Math.floor(Math.random() * unaskedQuestions.length); currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0]; sentenceBox.textContent = currentQuestion.sentence; startTimer(); }
+        function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
+        function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
+        function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        window.onload = init;
+    </script>
+</body>
+</html>

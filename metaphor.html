@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>比擬與比喻挑戰</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-bg: #f0f7ff;
+            --dark-text: #343a40;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            text-align: center;
+            padding: 20px 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+        }
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+        p {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+
+        .quit-btn {
+            background-color: #6c757d;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            align-self: center;
+        }
+        .quit-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Intro Screen */
+        .rules-box {
+            text-align: left;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        .rule-item {
+            margin-bottom: 15px;
+        }
+        .rule-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        /* Game Screen */
+        #game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        #score-display { color: var(--primary-color); }
+
+        #lives-container {
+            display: flex;
+            gap: 5px;
+        }
+        .heart-icon {
+            width: 28px;
+            height: 28px;
+            fill: var(--danger-color);
+            transition: fill 0.5s ease;
+        }
+        .heart-icon.lost {
+            fill: #ccc;
+        }
+
+        #timer-container {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        #timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--success-color);
+            border-radius: 10px;
+            transition: width 0.1s linear, background-color 0.5s;
+        }
+
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+        .option-btn:disabled {
+            background-color: #a0a0a0;
+            border-color: #a0a0a0;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        #feedback-container {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 50px;
+        }
+        #feedback {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+
+        #explanation-box {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background-color: var(--dark-text);
+            color: #ffffff;
+            border-radius: 10px;
+            font-size: 1.1em;
+            line-height: 1.7;
+            text-align: left;
+        }
+
+        /* End Screen */
+        #history-log {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-item p {
+            margin: 5px 0;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="container">
+        <h1>玩法介紹：比擬與比喻</h1>
+        <div class="rules-box">
+            <div class="rule-item">
+                <h3>比喻 (Analogy)</h3>
+                <p>根據事物的相似點，用具體、淺顯、熟知的事物來描寫抽象、深奧、生疏的事物。</p>
+                <ul>
+                    <li><strong>明喻 (Simile)</strong>：句中有「像、如、彷彿」等比喻詞。格式是「本體 + 喻詞 + 喻體」。</li>
+                    <li><strong>暗喻 (Metaphor)</strong>：句中用「是、為、就是」等詞斷定。格式是「本體 + 是 + 喻體」。</li>
+                    <li><strong>借喻 (Implied Metaphor)</strong>：不出現本體和喻詞，直接用喻體代替本體。</li>
+                </ul>
+            </div>
+            <div class="rule-item">
+                <h3>比擬 (Personification/Chremamorphism)</h3>
+                <p>把物當作人，或把人當作物來描寫，使其形象更生動。分為：</p>
+                <ul>
+                    <li><strong>擬人 (Personification)</strong>：賦予事物人的思想、情感或行為。</li>
+                    <li><strong>擬物 (Chremamorphism)</strong>：將人當作物，或將抽象概念當作具體事物描寫。</li>
+                </ul>
+            </div>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="startGame()" class="btn" style="margin-right: 10px;">開始挑戰</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="container" style="display: none;">
+        <h1>比擬與比喻挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/20</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('明喻')">明喻</button>
+            <button class="option-btn" onclick="checkAnswer('暗喻')">暗喻</button>
+            <button class="option-btn" onclick="checkAnswer('借喻')">借喻</button>
+            <button class="option-btn" onclick="checkAnswer('擬人')">擬人</button>
+            <button class="option-btn" onclick="checkAnswer('擬物')">擬物</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>比擬與比喻挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        // 只包含比喻及比擬手法的問題集
+        const questions = [
+            // 明喻 (Simile)
+            { sentence: '天上的雲朵像軟綿綿的棉花糖。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「像」字，清楚地把「雲朵」(本體) 比喻成「棉花糖」(喻體)，突顯其柔軟潔白的形態。' },
+            { sentence: '爸爸的愛如同一座山，厚實而可靠。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「如同」，把抽象的「爸爸的愛」(本體) 比喻成具體的「山」(喻體)，使其厚重可靠的感覺更形象化。' },
+            { sentence: '湖水清澈得彷彿一面鏡子。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「彷彿」，把「湖水」(本體) 比喻成「鏡子」(喻體)，強調其平靜和清澈的特點。' },
+            { sentence: '老師的話語如春風一般溫暖我們的心。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「如」，把「老師的話語」(本體) 比喻成「春風」(喻體)，生動地表達了話語帶來的溫暖和舒適感。' },
+            { sentence: '圓圓的月亮好像一個銀色的盤子。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「好像」，把「月亮」(本體) 比喻成「銀色的盤子」(喻體)，形象地表達了月亮的圓潤和光亮。' },
+            { sentence: '妹妹的臉蛋紅得好似蘋果。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「好似」，把「妹妹的臉蛋」(本體) 比喻成「蘋果」(喻體)，形象地表達了她的可愛和健康。' },
+            { sentence: '街上的燈光有如閃爍的星星。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「有如」，把「街上的燈光」(本體) 比喻成「星星」(喻體)，形象地表達了燈光的閃爍和夜晚的美麗。' },
+            { sentence: '瀑布的聲音彷彿千軍萬馬在奔騰。', type: '明喻', explanation: '這是「明喻」(Simile)，因為句子用比喻詞「彷彿」，把「瀑布的聲音」(本體) 比喻成「千軍萬馬」(喻體)，形象地表達了瀑布聲音的宏大和壯觀。' },
+            // 暗喻 (Metaphor)
+            { sentence: '時間是無情的小偷，悄悄地偷走我們的歲月。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子直接把「時間」(本體) 斷定為「小偷」(喻體)，沒有使用「像」等比喻詞，語氣更肯定。' },
+            { sentence: '那座高山是守護著這片土地的巨人。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子直接斷定「高山」(本體) 就是「巨人」(喻体)，用以形容其雄偉高大的形象。' },
+            { sentence: '一本好書，就是一位良師益友。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，直接斷定「好書」(本體) 就是「良師益友」(喻體)。這句名言強調了閱讀好書的重要性，一本好書能像老師和朋友一樣教導我們、陪伴我們。' },
+            { sentence: '挫折是磨練意志的礪石。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，直接把「挫折」(本體) 說成是「礪石」(喻體)，強調其磨練的作用。礪石是磨刀的石頭，這句話鼓勵人們要勇敢面對挫折，因為挫折能讓人的意志更堅強。' },
+            { sentence: '馬路是一條長長的河流，車子是河裡的魚兒。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子沒有用比喻詞，而是直接斷定「馬路」(本體) 就是「河流」(喻體)，形象地表達了車輛在馬路上川流不息的情景。' },
+            { sentence: '妹妹是我們家的開心果。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子直接把「妹妹」(本體) 說成是「開心果」(喻體)，表達她帶來歡樂的特質。' },
+            { sentence: '勤奮是通往成功的階梯。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子直接把「勤奮」(本體) 說成是「階梯」(喻體)，形象地表達了勤奮與成功之間的關係。' },
+            { sentence: '孩子們是國家未來的主人翁。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，因為句子直接把「孩子們」(本體) 說成是「主人翁」(喻體)，強調了孩子們在未來社會中的重要角色。' },
+            // 借喻 (Implied Metaphor)
+            { sentence: '秋風掃過，地上鋪滿了金色的地毯。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(落葉)沒有出現，只用「金色的地毯」(喻體) 來代替滿地的落葉，畫面生動而富有詩意。' },
+            { sentence: '夜空中灑滿了碎鑽。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(星星)沒有出現，只用「碎鑽」(喻體) 來代替滿天星光，形象地描寫了星星閃爍的樣子。' },
+            { sentence: '這隻老狐狸又在打什麼鬼主意？', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(狡猾的人)沒有出現，只用「老狐狸」(喻體) 來代替。在許多文化中，狐狸都象徵著狡猾和詭計多端。' },
+            { sentence: '窗外的霓虹，為這城市穿上了華麗的晚裝。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，「本體」(城市的夜景)沒有出現，直接用「華麗的晚裝」(喻體)來形容，讓夜景顯得更加璀璨奪目。' },
+            { sentence: '烏雲密佈，天空的臉色沉了下來。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(天空的景象)沒有出現，而是直接借用人的「臉色」(喻體) 來形容，生動地表達了天氣變化的陰沉。' },
+            { sentence: '一串串熟透的珍珠掛在藤上，晶瑩剔透。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(葡萄)沒有出現，只用「珍珠」(喻體) 來代替它，形象地表達了葡萄的圓潤和透明。' },
+            { sentence: '他心中的那團火，因為一句鼓勵而重新燃燒。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(熱情或希望)沒有出現，只用「火」(喻體) 來代替，形象地表達了鼓勵帶來的積極變化。' },
+            { sentence: '我們要小心提防社會上的毒草。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，句子中「本體」(不良思想或壞人)沒有出現，只用「毒草」(喻體) 來代替，形象地表達了壞人或壞思想的危害。' },
+            // 擬人 (Personification)
+            { sentence: '春風吹過臉頰，輕輕地撫摸著大地。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予無生命的「春風」人的動作「撫摸」，使自然現象具有人的溫柔特徵。' },
+            { sentence: '小花點點頭，向太陽微笑。', type: '擬人', explanation: '這是「擬人」(Personification)，把「小花」擬人化，賦予人的動作「點頭」和「微笑」，讓畫面充滿生機與童趣。' },
+            { sentence: '星星眨著眼睛，靜靜地看著人間。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「星星」人的動作「眨眼睛」和「看」，使夜空人格化，充滿了寧靜和詩意。' },
+            { sentence: '小溪唱著歡快的歌，蜿蜒流向遠方。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「小溪」人的行為「唱歌」，使自然景象人格化，聲音也變得悅耳動聽。' },
+            { sentence: '太陽懶洋洋地躺在雲床上。', type: '擬人', explanation: '這是「擬人」(Personification)，把「太陽」描繪成有人的狀態「懶洋洋」和動作「躺」，形象地表達了陽光明媚的舒適感。' },
+            { sentence: '月亮害羞地躲在雲後面。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「月亮」人的情感「害羞」和行為「躲」，形象地表達了月亮在雲層後的隱約和朦胧。' },
+            { sentence: '小鬧鐘盡職盡責地提醒我起床。', type: '擬人', explanation: '這是「擬人」(Personification)，把「鬧鐘」描繪成有人的品質「盡職盡責」的人，形象地表達了鬧鐘準時響起的可靠。' },
+            { sentence: '大山沉默不語，守望著千年的歲月。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「大山」人的狀態「沉默」和行為「守望」，使自然景物人格化，仿佛在訴說著歷史的變遷。' },
+            // 擬物 (Chremamorphism)
+            { sentence: '看到遠方飄來的炊煙，我那顆懸著的心終於落了地。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「心」當作具體的物件，可以「懸著」和「落地」，生動地表達了從擔憂到安心的過程。' },
+            { sentence: '別把我當傻子！', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把「我」這個人，當作「傻子」這種物品或角色類型來對待，表達了被輕視或誤解的憤怒。' },
+            { sentence: '在考試的壓力下，他完全石化了。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把人「他」因緊張而無法動彈的狀態，描寫成「石化」這種變成物體的過程，形象地表現了極度的僵硬與不知所措。' },
+            { sentence: '我的熱情，好像一把火，燃燒了整個沙漠。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「熱情」描寫成具體的「火」，可以「燃燒」，誇張地表現了熱情的強烈程度。' },
+            { sentence: '知識早已被他消化了。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「知識」當作可以「消化」的食物來描寫，形象地表達了知識被理解和吸收的過程。' },
+            { sentence: '他心裡好像有塊大石頭，沉甸甸的。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「心事」或「憂慮」描寫成具體的「大石頭」，形象地表達了心中沉重的負擔。' },
+            { sentence: '不要把你的想法強加在我身上。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「想法」當作可以「強加」的具體物件來描寫，表達了對於他人強加想法的不滿。' },
+            { sentence: '他的心碎了。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把抽象的「心」描寫成會「碎」的具體物件，用來形容極度傷心。' },
+        ];
+
+        // 遊戲狀態變數
+        let unaskedQuestions = [];
+        let currentQuestion = {};
+        let score = 0;
+        let wrongAnswers = 0;
+        let questionNumber = 0;
+        let gameHistory = [];
+        let timerInterval;
+        let timeRemaining;
+        let currentTimerDuration;
+
+        // 遊戲配置
+        const MAX_WRONG_ANSWERS = 3;
+        const MAX_QUESTIONS = 20;
+        const INITIAL_TIMER_DURATION = 15000; // 15 seconds
+        const MIN_TIMER_DURATION = 5000; // 5 seconds
+        const TIMER_DECREMENT = 500; // 0.5 seconds
+        const DELAY_CORRECT = 3000;
+        const DELAY_INCORRECT = 7000;
+
+        // DOM 元素
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const sentenceBox = document.getElementById('sentence-box');
+        const feedback = document.getElementById('feedback');
+        const explanationBox = document.getElementById('explanation-box');
+        const optionButtons = document.querySelectorAll('.option-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const livesContainer = document.getElementById('lives-container');
+        const questionCounter = document.getElementById('question-counter');
+        const timerBar = document.getElementById('timer-bar');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const historyLog = document.getElementById('history-log');
+
+        // 開始遊戲
+        function startGame() {
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            init();
+        }
+
+        // 初始化遊戲
+        function init() {
+            // 複製問題集
+            unaskedQuestions = [...questions];
+            
+            // 重置遊戲狀態
+            score = 0;
+            wrongAnswers = 0;
+            questionNumber = 0;
+            gameHistory = [];
+            currentTimerDuration = INITIAL_TIMER_DURATION;
+            
+            // 重置UI
+            document.querySelectorAll('.heart-icon').forEach(heart => {
+                heart.classList.remove('lost');
+            });
+            
+            // 加載第一個問題
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) {
+                endGame();
+                return;
+            }
+
+            questionNumber++;
+
+            // Reset UI for next question
+            feedback.textContent = '';
+            feedback.className = '';
+            explanationBox.style.display = 'none';
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false);
+            updateStats();
+            
+            // Get new question
+            const randomIndex = Math.floor(Math.random() * unaskedQuestions.length);
+            currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0];
+            sentenceBox.textContent = currentQuestion.sentence;
+
+            // Start timer
+            startTimer();
+        }
+        
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeRemaining = currentTimerDuration;
+            timerBar.style.transition = 'none'; // Reset transition for instant width change
+            timerBar.style.width = '100%';
+            timerBar.style.backgroundColor = 'var(--success-color)';
+            
+            // Force reflow to apply the reset width instantly
+            void timerBar.offsetWidth; 
+            
+            timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`;
+            timerBar.style.width = '0%';
+
+            timerInterval = setInterval(() => {
+                timeRemaining -= 100;
+                if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)';
+                else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107';
+
+                if (timeRemaining <= 0) {
+                    checkAnswer(null); // Time's up
+                }
+            }, 100);
+        }
+
+        function checkAnswer(userAnswer) {
+            clearInterval(timerInterval);
+            // Freeze the timer bar visually
+            const computedStyle = window.getComputedStyle(timerBar);
+            const currentWidth = computedStyle.getPropertyValue('width');
+            timerBar.style.transition = 'none';
+            timerBar.style.width = currentWidth;
+
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+            let wasCorrect = userAnswer === currentQuestion.type;
+            let pointsEarned = 0;
+
+            if (wasCorrect) {
+                feedback.textContent = '答對了！你真棒！😄';
+                feedback.className = 'correct';
+                
+                const timePercentage = timeRemaining / currentTimerDuration;
+                if (timePercentage > 0.75) pointsEarned = 20;
+                else if (timePercentage > 0.50) pointsEarned = 15;
+                else if (timePercentage > 0.25) pointsEarned = 10;
+                else pointsEarned = 5;
+                score += pointsEarned;
+
+            } else {
+                wrongAnswers++;
+                const hearts = document.querySelectorAll('.heart-icon');
+                if (hearts[wrongAnswers - 1]) {
+                    hearts[wrongAnswers - 1].classList.add('lost');
+                }
+                feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...';
+                feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`;
+                feedback.className = 'incorrect';
+            }
+            
+            explanationBox.textContent = currentQuestion.explanation;
+            explanationBox.style.display = 'block';
+
+            gameHistory.push({
+                question: currentQuestion.sentence,
+                userAnswer: userAnswer || '未作答',
+                correctAnswer: currentQuestion.type,
+                wasCorrect: wasCorrect,
+                explanation: currentQuestion.explanation
+            });
+            
+            updateStats();
+
+            // Decrease timer for next round, with a minimum
+            if (currentTimerDuration > MIN_TIMER_DURATION) {
+                currentTimerDuration -= TIMER_DECREMENT;
+            }
+
+            setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT);
+        }
+
+        function updateStats() {
+            scoreDisplay.textContent = `分數: ${score}`;
+            questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`;
+        }
+        
+        function endGame() {
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+            finalScoreDisplay.textContent = score;
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyLog.innerHTML = '';
+            gameHistory.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'history-item';
+                itemDiv.innerHTML = `
+                    <p><strong>題目:</strong> ${item.question}</p>
+                    <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p>
+                    <p><strong>正確答案:</strong> ${item.correctAnswer}</p>
+                    <p><strong>原因:</strong> ${item.explanation}</p>
+                `;
+                historyLog.appendChild(itemDiv);
+            });
+        }
+        
+        // 啟動遊戲
+        // window.onload = init; // 改為由按鈕啟動
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>襯托與對比挑戰</title>
+    <style>
+        :root { --primary-color: #007bff; --primary-dark: #0056b3; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f0f7ff; --dark-text: #343a40; }
+        body { font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: var(--light-bg); color: var(--dark-text); text-align: center; padding: 20px 0; }
+        .container { background-color: #ffffff; padding: 30px 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); width: 90%; max-width: 700px; }
+        h1 { color: var(--primary-dark); margin-bottom: 15px; }
+        p { font-size: 1.1em; color: #555; margin-bottom: 25px; }
+        .btn { padding: 15px 30px; font-size: 1.3em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; transition: all 0.3s ease; text-decoration: none; }
+        .btn:hover { background-color: var(--primary-dark); transform: translateY(-3px); }
+        .quit-btn { background-color: #6c757d; color: white; padding: 5px 15px; border-radius: 5px; text-decoration: none; font-size: 0.8em; transition: background-color 0.3s; align-self: center; }
+        .quit-btn:hover { background-color: #5a6268; }
+
+        /* Intro Screen */
+        .rules-box {
+            text-align: left;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        .rule-item {
+            margin-bottom: 15px;
+        }
+        .rule-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        #game-stats { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; font-weight: bold; margin-bottom: 15px; }
+        #score-display { color: var(--primary-color); }
+        #lives-container { display: flex; gap: 5px; }
+        .heart-icon { width: 28px; height: 28px; fill: var(--danger-color); transition: fill 0.5s ease; }
+        .heart-icon.lost { fill: #ccc; }
+        #timer-container { width: 100%; height: 20px; background-color: #e9ecef; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        #timer-bar { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 10px; transition: width 0.1s linear, background-color 0.5s; }
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+        .option-btn:disabled { background-color: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        #feedback-container { margin-top: 25px; padding: 15px; border-radius: 10px; min-height: 50px; }
+        #feedback { font-size: 1.4em; font-weight: bold; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+        #explanation-box { display: none; margin-top: 15px; padding: 20px; background-color: var(--dark-text); color: #ffffff; border-radius: 10px; font-size: 1.1em; line-height: 1.7; text-align: left; }
+        #history-log { margin-top: 20px; max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item p { margin: 5px 0; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="container">
+        <h1>玩法介紹：襯托與對比</h1>
+        <div class="rules-box">
+            <div class="rule-item">
+                <h3>襯托 (Foil)</h3>
+                <p>為了讓「主體」更鮮明，用其他事物（襯體）來陪襯，有主次之分。</p>
+                <ul>
+                    <li><strong>正襯 (Direct Foil)</strong>：用和主體相同或類似的事物來正面襯托。</li>
+                    <li><strong>反襯 (Contrastive Foil)</strong>：用和主體相反或相異的事物來反向襯托。</li>
+                </ul>
+            </div>
+            <div class="rule-item">
+                <h3>對比 (Contrast)</h3>
+                <p>把兩種不同的人、事、物並列在一起比較，兩者地位對等，沒有主次之分，目的是呈現兩者的差異。</p>
+            </div>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="startGame()" class="btn" style="margin-right: 10px;">開始挑戰</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="container" style="display: none;">
+        <h1>襯托與對比挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/15</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('正襯')">正襯</button>
+            <button class="option-btn" onclick="checkAnswer('反襯')">反襯</button>
+            <button class="option-btn" onclick="checkAnswer('對比')">對比</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>襯托與對比挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 正襯
+            { sentence: '桃花潭水深千尺，不及汪倫送我情。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用「桃花潭水深千尺」這個具體的深度(襯體)，來正面襯托「汪倫送我情」這個抽象情感的深度(主體)，使情誼之深更為具體可感。' },
+            { sentence: '以滄海之一粟來形容自己的渺小。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用「滄海之一粟」(大海中的一粒米)這個極小之物(襯體)，來正面襯托「自己」的渺小(主體)，兩者都是「小」的概念。' },
+            { sentence: '在萬綠叢中，那一點紅顯得格外嬌豔。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用大片的「萬綠」(襯體)來正面襯托「一點紅」(主體)，使紅色的鮮豔和突出感更加強烈。' },
+            { sentence: '皎潔的月光，襯托出她臉色的蒼白。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用「皎潔的月光」(襯體)來正面襯托「她臉色的蒼白」(主體)，兩者都是「白」的色調，使臉色的蒼白感更為突出。' },
+            { sentence: '孩子的笑聲像鈴鐺一樣清脆，讓整個房間充滿了歡樂。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用「鈴鐺的清脆」來襯托「孩子笑聲的清脆」，兩者都是清脆的聲音，使笑聲的特點更加鮮明。' },
+            // 反襯
+            { sentence: '蟬噪林逾靜，鳥鳴山更幽。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用「蟬噪」和「鳥鳴」這些聲音(襯體)，反而更突顯出「樹林」的寧靜和「山」的幽深(主體)。' },
+            { sentence: '海鷗的聲音，襯托出海的寧靜。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用有聲的「海鷗聲音」(襯體)來反襯無聲的「海的寧靜」(主體)，讓寧靜的感覺更加突出。' },
+            { sentence: '為了突顯主角的善良，作者刻意描寫了一個極其邪惡的反派。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用「邪惡的反派」(襯體)來反向襯托「主角的善良」(主體)，使主角的善良形象更加鮮明、令人印象深刻。' },
+            { sentence: '他說話的聲音很小，但在寂靜的圖書館裡卻像打雷一樣響。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用「寂靜的圖書館」這個極靜的環境(襯體)，來反襯出那「很小的聲音」(主體)是多麼的突兀和響亮。' },
+            { sentence: '他雖然是班上最矮的，卻是籃球隊的得分王。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用「最矮」這個看似不利的條件(襯體)，來反襯他在籃球上的「得分王」成就(主體)是多麼了不起。' },
+            // 對比
+            { sentence: '朱門酒肉臭，路有凍死骨。', type: '對比', explanation: '這是「對比」(Contrast)。將富貴人家（朱門）的奢侈浪費與路邊窮人的悲慘遭遇並列，兩者地位對等，形成強烈反差，深刻揭示社會的不公。' },
+            { sentence: '他的膽子小得像針孔，我的膽子大得像西瓜。', type: '對比', explanation: '這是「對比」(Contrast)。將「針孔」般小的膽子和「西瓜」般大的膽子並列，兩者地位對等，目的是比較兩者膽量上的巨大差異。' },
+            { sentence: '他的成功，是靠無數次的失敗堆積起來的。', type: '對比', explanation: '這是「對比」(Contrast)。將「成功」與「失敗」兩種對立的結果並列，說明兩者之間的辯證關係，兩者都是討論的重點。' },
+            { sentence: '有的人活著，他已經死了；有的人死了，他還活著。', type: '對比', explanation: '這是「對比」(Contrast)。出自臧克家的詩《有的人》。將兩種截然不同的生死價值觀並列，引發讀者對生命意義的思考，兩者地位對等。' },
+            { sentence: '這座城市白天車水馬龍，晚上卻空無一人。', type: '對比', explanation: '這是「對比」(Contrast)。將「白天」的熱鬧與「晚上」的空寂並列，比較同一地點在不同時間的巨大差異。' },
+            // 新增題目
+            { sentence: '創業的路途是艱辛的，但收穫的果實是甜美的。', type: '對比', explanation: '這是「對比」。將「艱辛的路途」與「甜美的果實」並列，比較過程與結果的不同感受。' },
+            { sentence: '在炮火聲中，戰地護士的腳步顯得格外輕柔。', type: '反襯', explanation: '這是「反襯」。用喧囂刺耳的「炮火聲」來反襯「腳步的輕柔」，突顯護士的專業與鎮定。' },
+            { sentence: '他對朋友熱情如火，對敵人冷酷如冰。', type: '對比', explanation: '這是「對比」。將「熱情如火」與「冷酷如冰」兩種截然不同的態度並列，鮮明地展示了他對待不同人的方式。' },
+            { sentence: '以英雄的偉大，襯托出小人的卑鄙。', type: '反襯', explanation: '這是「反襯」。用「英雄的偉大」作為襯托，使「小人的卑鄙」這一特點更加突出和令人不齒。' },
+            { sentence: '她的歌聲如天籟般動聽，連鳥兒都為之駐足。', type: '正襯', explanation: '這是「正襯」。用「鳥兒駐足」這個行為，來正面襯托「歌聲」是多麼的動聽，達到了極高的境界。' },
+            { sentence: '謙虛使人進步，驕傲使人落後。', type: '對比', explanation: '這是「對比」。將「謙虛」與「驕傲」兩種態度及其帶來的不同結果並列，強調謙虛的重要性。' },
+            { sentence: '在寧靜的夜晚，一聲嬰兒的啼哭劃破了長空。', type: '反襯', explanation: '這是「反襯」。用「寧靜的夜晚」這個背景，來反襯「嬰兒的啼哭」是多麼的響亮和清晰。' },
+            { sentence: '他家徒四壁，精神上卻富可敵國。', type: '對比', explanation: '這是「對比」。將物質上的「家徒四壁」與精神上的「富可敵國」並列，形成強烈反差。' },
+            { sentence: '以眾星的閃爍，來襯托月亮的明亮。', type: '正襯', explanation: '這是「正襯」。用周圍「眾星的閃爍」作為陪襯，使得「月亮的明亮」這個主體更加突出。' },
+            { sentence: '戰場上炮聲隆隆，戰士們的心卻異常平靜。', type: '反襯', explanation: '這是「反襯」。用「炮聲隆隆」的嘈雜環境，來反襯「戰士們內心的平靜」，突顯他們的勇敢與鎮定。' },
+            { sentence: '有些人看起來聰明，其實很愚蠢；有些人看起來愚蠢，其實很聰明。', type: '對比', explanation: '這是「對比」。將兩種外表與實質相反的情況並列，說明不能以貌取人。' },
+            { sentence: '以周圍人的喧鬧，襯托出他內心的孤獨。', type: '反襯', explanation: '這是「反襯」。用「周圍的喧鬧」這個熱鬧的場景，來反襯「他內心的孤獨」，讓孤獨感更加強烈。' },
+            { sentence: '這篇文章的語言雖然樸實，但情感卻極為真摯。', type: '對比', explanation: '這是「對比」。將「樸實的語言」與「真摯的情感」並列，說明文章的優點。' },
+            { sentence: '為了襯托鑽石的光芒，特意選用了黑色的天鵝絨作底。', type: '正襯', explanation: '這是「正襯」。用「黑色的天鵝絨」作為背景，正面襯托出「鑽石的光芒」，使其更加耀眼。' },
+            { sentence: '他工作時一絲不苟，生活中卻丟三落四。', type: '對比', explanation: '這是「對比」。將「工作時」與「生活中」兩種截然不同的表現並列，展示人物性格的兩面性。' },
+        ];
+        
+        let unaskedQuestions = []; let currentQuestion = {}; let score = 0; let wrongAnswers = 0; let questionNumber = 0; let gameHistory = []; let timerInterval; let timeRemaining; let currentTimerDuration;
+        const MAX_WRONG_ANSWERS = 3; const MAX_QUESTIONS = 15; const INITIAL_TIMER_DURATION = 15000; const MIN_TIMER_DURATION = 5000; const TIMER_DECREMENT = 500; const DELAY_CORRECT = 3000; const DELAY_INCORRECT = 7000;
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
+        
+        function startGame() {
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            init();
+        }
+
+        function init() { unaskedQuestions = [...questions]; score = 0; wrongAnswers = 0; questionNumber = 0; gameHistory = []; currentTimerDuration = INITIAL_TIMER_DURATION; document.querySelectorAll('.heart-icon').forEach(heart => { heart.classList.remove('lost'); }); loadQuestion(); }
+        function loadQuestion() { if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) { endGame(); return; } questionNumber++; feedback.textContent = ''; feedback.className = ''; explanationBox.style.display = 'none'; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false); updateStats(); const randomIndex = Math.floor(Math.random() * unaskedQuestions.length); currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0]; sentenceBox.textContent = currentQuestion.sentence; startTimer(); }
+        function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
+        function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
+        function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        // window.onload = init; // 改為由按鈕啟動
+    </script>
+</body>
+</html>

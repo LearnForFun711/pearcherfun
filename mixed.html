@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綜合練習挑戰</title>
+    <style>
+        /* 與metaphor.html相同的樣式 */
+        :root { --primary-color: #007bff; --primary-dark: #0056b3; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f0f7ff; --dark-text: #343a40; }
+        body { font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: var(--light-bg); color: var(--dark-text); text-align: center; padding: 20px 0; }
+        .container { background-color: #ffffff; padding: 30px 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); width: 90%; max-width: 700px; }
+        h1 { color: var(--primary-dark); margin-bottom: 15px; }
+        p { font-size: 1.1em; color: #555; margin-bottom: 25px; }
+        .btn { padding: 15px 30px; font-size: 1.3em; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; transition: all 0.3s ease; text-decoration: none; }
+        .btn:hover { background-color: var(--primary-dark); transform: translateY(-3px); }
+
+        .quit-btn {
+            background-color: #6c757d;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            align-self: center;
+        }
+        .quit-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Intro Screen */
+        .rules-box {
+            text-align: left;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        .rule-item {
+            margin-bottom: 15px;
+        }
+        .rule-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        #game-stats { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; font-weight: bold; margin-bottom: 15px; }
+        #score-display { color: var(--primary-color); }
+        #lives-container { display: flex; gap: 5px; }
+        .heart-icon { width: 28px; height: 28px; fill: var(--danger-color); transition: fill 0.5s ease; }
+        .heart-icon.lost { fill: #ccc; }
+        #timer-container { width: 100%; height: 20px; background-color: #e9ecef; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        #timer-bar { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 10px; transition: width 0.1s linear, background-color 0.5s; }
+        #sentence-box { font-size: 1.7em; font-weight: bold; line-height: 1.6; margin: 25px 0; padding: 25px; background-color: #e9f5ff; border-radius: 10px; border-left: 6px solid var(--primary-color); min-height: 100px; display: flex; justify-content: center; align-items: center; color: #004a8f; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 30px; }
+        .option-btn { padding: 15px 20px; font-size: 1.2em; font-weight: bold; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; background-color: var(--primary-color); color: white; }
+        .option-btn:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+        .option-btn:disabled { background-color: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        #feedback-container { margin-top: 25px; padding: 15px; border-radius: 10px; min-height: 50px; }
+        #feedback { font-size: 1.4em; font-weight: bold; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+        #explanation-box { display: none; margin-top: 15px; padding: 20px; background-color: var(--dark-text); color: #ffffff; border-radius: 10px; font-size: 1.1em; line-height: 1.7; text-align: left; }
+        #history-log { margin-top: 20px; max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item p { margin: 5px 0; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="container">
+        <h1>玩法介紹：綜合練習</h1>
+        <div class="rules-box">
+            <p>本關卡將包含所有學過的修辭手法，全面考驗你的語文知識！請準備好迎接挑戰！</p>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="startGame()" class="btn" style="margin-right: 10px;">開始挑戰</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="container" style="display: none;">
+        <h1>綜合練習挑戰</h1>
+        <div id="game-stats">
+            <a href="index.html" class="quit-btn">退出</a>
+            <span id="question-counter">問題 1/20</span>
+            <span id="score-display">分數: 0</span>
+            <div id="lives-container">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+        <div id="timer-container"><div id="timer-bar"></div></div>
+        <div id="sentence-box">正在載入題目...</div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('明喻')">明喻</button>
+            <button class="option-btn" onclick="checkAnswer('暗喻')">暗喻</button>
+            <button class="option-btn" onclick="checkAnswer('借喻')">借喻</button>
+            <button class="option-btn" onclick="checkAnswer('擬人')">擬人</button>
+            <button class="option-btn" onclick="checkAnswer('擬物')">擬物</button>
+            <button class="option-btn" onclick="checkAnswer('設問')">設問</button>
+            <button class="option-btn" onclick="checkAnswer('反問')">反問</button>
+            <button class="option-btn" onclick="checkAnswer('疑問')">疑問</button>
+            <button class="option-btn" onclick="checkAnswer('排比')">排比</button>
+            <button class="option-btn" onclick="checkAnswer('對偶')">對偶</button>
+            <button class="option-btn" onclick="checkAnswer('擬人')">擬人</button>
+            <button class="option-btn" onclick="checkAnswer('擬物')">擬物</button>
+            <button class="option-btn" onclick="checkAnswer('正襯')">正襯</button>
+            <button class="option-btn" onclick="checkAnswer('反襯')">反襯</button>
+            <button class="option-btn" onclick="checkAnswer('對比')">對比</button>
+        </div>
+        <div id="feedback-container">
+            <div id="feedback"></div>
+            <div id="explanation-box"></div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="container" style="display: none;">
+        <h1>綜合練習挑戰 - 遊戲結束！</h1>
+        <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        <h2>答題記錄</h2>
+        <div id="history-log"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="window.location.reload()" class="btn" style="margin-right: 10px;">再玩一次</button>
+            <a href="index.html" class="btn">返回選單</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { sentence: '春風像一把無形的梳子，輕輕地梳理著柳枝。', type: '明喻', explanation: '這是「明喻」(Simile)，用比喻詞「像」，將「春風」(本體)比喻為「梳子」(喻體)，生動地描寫了春風吹拂柳枝的景象。' },
+            { sentence: '難道我們就這樣放棄了嗎？', type: '反問', explanation: '這是「反問」(Rhetorical Question)，用疑問的形式表達強烈的肯定或否定，此句意為「我們不應該就這樣放棄」。' },
+            { sentence: '天空是大海的鏡子。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，直接把「天空」(本體)說成是「鏡子」(喻體)，語氣比明喻更肯定。' },
+            { sentence: '學習如逆水行舟，不進則退。', type: '明喻', explanation: '這是「明喻」(Simile)，用比喻詞「如」，將「學習」(本體)比喻為「逆水行舟」(喻體)。這句名言告誡我們學習必須持續努力。' },
+            { sentence: '我要努力，我要堅持，我要成功。', type: '排比', explanation: '這是「排比」(Parallelism)，重複使用「我要...」的句式結構，並列三個短句，強烈地表達了決心。' },
+            { sentence: '夕陽西下，落霞與孤鶩齊飛，秋水共長天一色。', type: '對偶', explanation: '這是「對偶」(Couplet)，出自唐代王勃的《滕王閣序》。上下兩句字數相等、結構相似，描繪了壯麗的黃昏景象。' },
+            { sentence: '書籍是人類進步的階梯。', type: '暗喻', explanation: '這是「暗喻」(Metaphor)，直接把「書籍」(本體)說成是「階梯」(喻體)。這句話是作家高爾基的名言，強調了讀書的重要性。' },
+            { sentence: '勤能補拙是良訓，一分辛苦一分才。', type: '對偶', explanation: '這是「對偶」(Antithesis)，這句諺語上下兩句結構相似、意思相關，強調了後天努力的重要性。' },
+            { sentence: '地上鋪著一層金黃的地毯。', type: '借喻', explanation: '這是「借喻」(Implied Metaphor)，「本體」(落葉)沒有出現，直接用「金黃的地毯」(喻體)來代替，使畫面更優美。' },
+            { sentence: '樹葉在秋風中翩翩起舞。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「樹葉」人的動作「翩翩起舞」，使自然現象人格化，更具動感。' },
+            { sentence: '什麼是真正的勇氣？是面對困難時不退縮的決心。', type: '設問', explanation: '這是「設問」(Hypophora)，提出問題後自己給出答案，用以強調和引發思考。' },
+            { sentence: '朱門酒肉臭，路有凍死骨。', type: '對比', explanation: '這是「對比」(Contrast)。將富貴人家的奢侈浪費與路邊窮人的悲慘遭遇並列，形成強烈反差，揭示社會的不公。' },
+            { sentence: '在考試的壓力下，他完全石化了。', type: '擬物', explanation: '這是「擬物」(Chremamorphism)，把人「他」因緊張而無法動彈的狀態，描寫成「石化」這種變成物體的過程。' },
+            { sentence: '蟬噪林逾靜，鳥鳴山更幽。', type: '反襯', explanation: '這是「反襯」(Contrastive Foil)。用「蟬噪」和「鳥鳴」這些聲音(襯體)，反而更突顯出「樹林」的寧靜和「山」的幽深(主體)。' },
+            { sentence: '桃花潭水深千尺，不及汪倫送我情。', type: '正襯', explanation: '這是「正襯」(Direct Foil)。用「桃花潭水深千尺」這個具體的深度(襯體)，來正面襯托「汪倫送我情」這個抽象情感的深度(主體)。' },
+            { sentence: '請問圖書館幾點關門？', type: '疑問', explanation: '這是「疑問」(Interrogation)，純粹詢問事實信息，提問者是真的不知道答案。' },
+            { sentence: '小草從土地裡探出頭來，迎接春天的到來。', type: '擬人', explanation: '這是「擬人」(Personification)，賦予「小草」人的動作「探頭」和「迎接」，使植物人格化，充滿生命力。' },
+            { sentence: '時間如流水，一去不復返。', type: '明喻', explanation: '這是「明喻」(Simile)，用比喻詞「如」，將「時間」(本體)比喻為「流水」(喻體)，強調其流逝不回的特性。' },
+            { sentence: '是誰，讓五千年的文明延續至今？是我們的先人。', type: '設問', explanation: '這是「設問」(Hypophora)，提出問題後自己回答，用以歌頌先人的貢獻並引人思考。' },
+            { sentence: '在成功的道路上，失敗是墊腳石，不是絆腳石。', type: '對比', explanation: '這是「對比」(Contrast)，通過「墊腳石」與「絆腳石」的並列比較，表達應如何正確看待失敗。' },
+            // 新增題目
+            { sentence: '他的心碎了。', type: '擬物', explanation: '這是「擬物」，把抽象的「心」描寫成會「碎」的具體物件，用來形容極度傷心。' },
+            { sentence: '海闊憑魚躍，天高任鳥飛。', type: '對偶', explanation: '這是「對偶」。比喻在廣闊的天地裡，可以自由地施展才能。' },
+            { sentence: '還有誰比媽媽更關心我們的成長？', type: '反問', explanation: '這是「反問」，表達「沒有人比媽媽更關心我們的成長」的肯定意思。' },
+            { sentence: '在萬綠叢中，那一點紅顯得格外嬌豔。', type: '正襯', explanation: '這是「正襯」。用「萬綠」(襯體)來正面襯托「一點紅」(主體)，使紅色更加突出。' },
+            { sentence: '燕子去了，有再來的時候；楊柳枯了，有再青的時候；桃花謝了，有再開的時候。', type: '排比', explanation: '這是「排比」，出自朱自清《匆匆》。作者用三個結構相同的句子，表達了自然萬物循環往復的規律。' },
+            { sentence: '你今天功課做完了嗎？', type: '疑問', explanation: '這是「疑問」，一個直接的發問，想知道功課的完成情況。' },
+            { sentence: '他雖然是班上最矮的，卻是籃球隊的得分王。', type: '反襯', explanation: '這是「反襯」。用「最矮」這個看似不利的條件，來反襯他在籃球上的「得分王」成就是多麼了不起。' },
+            { sentence: '一本好書，就是一位良師益友。', type: '暗喻', explanation: '這是「暗喻」，直接斷定「好書」(本體) 就是「良師益友」(喻體)。' },
+            { sentence: '夜空中灑滿了碎鑽。', type: '借喻', explanation: '這是「借喻」，因為句子中「本體」(星星)沒有出現，只用「碎鑽」(喻體) 來代替滿天星光。' },
+            { sentence: '太陽懶洋洋地躺在雲床上。', type: '擬人', explanation: '這是「擬人」，把「太陽」描繪成有人的狀態「懶洋洋」和動作「躺」。' },
+            { sentence: '我們為何要讀書？因為書籍是人類進步的階梯。', type: '設問', explanation: '這是「設問」，作者提出「為何要讀書」的問題後自己給出答案。' },
+            { sentence: '他家徒四壁，精神上卻富可敵國。', type: '對比', explanation: '這是「對比」。將物質上的「家徒四壁」與精神上的「富可敵國」並列，形成強烈反差。' },
+            { sentence: '別把我當傻子！', type: '擬物', explanation: '這是「擬物」，把「我」這個人，當作「傻子」這種物品或角色類型來對待。' },
+            { sentence: '書山有路勤為徑，學海無涯苦作舟。', type: '對偶', explanation: '這是「對偶」，這句勵志名言比喻學習就像登山和航海，必須勤奮和刻苦才能到達頂峰。' },
+            { sentence: '天下哪有不勞而獲的事？', type: '反問', explanation: '這是「反問」，用來強調「天下沒有不勞而獲的事」這個道理。' },
+            { sentence: '以周圍人的喧鬧，襯托出他內心的孤獨。', type: '反襯', explanation: '這是「反襯」。用「周圍的喧鬧」這個熱鬧的場景，來反襯「他內心的孤獨」，讓孤獨感更加強烈。' },
+            { sentence: '孩子的笑聲像鈴鐺一樣清脆。', type: '明喻', explanation: '這是「明喻」，用「像」字將「笑聲」比喻為「鈴鐺」，突出其清脆的特點。' },
+            { sentence: '我們的生活充滿陽光，充滿希望，充滿歡笑。', type: '排比', explanation: '這是「排比」，用三個「充滿...」的結構，層層遞進地描寫生活的美好。' },
+            { sentence: '你覺得這部電影怎麼樣？', type: '疑問', explanation: '這是「疑問」，是真正想知道對方對電影的評價，沒有預設立場或答案。' },
+            { sentence: '以英雄的偉大，襯托出小人的卑鄙。', type: '反襯', explanation: '這是「反襯」。用「英雄的偉大」作為襯托，使「小人的卑鄙」這一特點更加突出和令人不齒。' },
+        ];
+        
+        let unaskedQuestions = []; let currentQuestion = {}; let score = 0; let wrongAnswers = 0; let questionNumber = 0; let gameHistory = []; let timerInterval; let timeRemaining; let currentTimerDuration;
+        const MAX_WRONG_ANSWERS = 3; const MAX_QUESTIONS = 20; const INITIAL_TIMER_DURATION = 15000; const MIN_TIMER_DURATION = 5000; const TIMER_DECREMENT = 500; const DELAY_CORRECT = 3000; const DELAY_INCORRECT = 7000;
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
+
+        function startGame() {
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            init();
+        }
+
+        function init() { unaskedQuestions = [...questions]; score = 0; wrongAnswers = 0; questionNumber = 0; gameHistory = []; currentTimerDuration = INITIAL_TIMER_DURATION; document.querySelectorAll('.heart-icon').forEach(heart => { heart.classList.remove('lost'); }); loadQuestion(); }
+        function loadQuestion() { if (wrongAnswers >= MAX_WRONG_ANSWERS || questionNumber >= MAX_QUESTIONS || unaskedQuestions.length === 0) { endGame(); return; } questionNumber++; feedback.textContent = ''; feedback.className = ''; explanationBox.style.display = 'none'; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false); updateStats(); const randomIndex = Math.floor(Math.random() * unaskedQuestions.length); currentQuestion = unaskedQuestions.splice(randomIndex, 1)[0]; sentenceBox.textContent = currentQuestion.sentence; startTimer(); }
+        function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
+        function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
+        function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        // window.onload = init; // 改為由按鈕啟動
+    </script>
+</body>
+</html>
