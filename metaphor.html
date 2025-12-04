@@ -257,6 +257,20 @@
     <div id="end-screen" class="container" style="display: none;">
         <h1>比擬與比喻挑戰 - 遊戲結束！</h1>
         <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        
+        <!-- Star Rating Section -->
+        <div id="star-rating-section" style="margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 10px;">
+            <p style="margin-bottom: 10px; font-size: 1.1em;">請為這個挑戰評分：</p>
+            <div id="star-rating" style="display: flex; justify-content: center; gap: 5px;">
+                <span class="star" data-value="1" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="2" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="3" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="4" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="5" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+            </div>
+            <p id="rating-message" style="margin-top: 10px; color: #666;"></p>
+        </div>
+        
         <h2>答題記錄</h2>
         <div id="history-log"></div>
         <div style="margin-top: 20px;">
@@ -508,6 +522,63 @@
                 historyLog.appendChild(itemDiv);
             });
         }
+        
+        // Star Rating Functionality
+        const CATEGORY_KEY = 'metaphor';
+        const stars = document.querySelectorAll('#star-rating .star');
+        const ratingMessage = document.getElementById('rating-message');
+        
+        function loadSavedRating() {
+            const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+            const savedRating = ratings[CATEGORY_KEY];
+            if (savedRating) {
+                updateStarDisplay(savedRating);
+                ratingMessage.textContent = `你之前給了 ${savedRating} 顆星的評價`;
+            }
+        }
+        
+        function updateStarDisplay(rating) {
+            stars.forEach(star => {
+                const value = parseInt(star.getAttribute('data-value'));
+                star.style.color = value <= rating ? '#ffc107' : '#ddd';
+            });
+        }
+        
+        function saveRating(rating) {
+            const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+            ratings[CATEGORY_KEY] = rating;
+            localStorage.setItem('gameRatings', JSON.stringify(ratings));
+        }
+        
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-value'));
+                updateStarDisplay(rating);
+                saveRating(rating);
+                ratingMessage.textContent = `感謝你的評價！你給了 ${rating} 顆星`;
+            });
+            
+            star.addEventListener('mouseover', function() {
+                const value = parseInt(this.getAttribute('data-value'));
+                stars.forEach(s => {
+                    const sValue = parseInt(s.getAttribute('data-value'));
+                    s.style.color = sValue <= value ? '#ffc107' : '#ddd';
+                });
+            });
+            
+            star.addEventListener('mouseout', function() {
+                const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+                const savedRating = ratings[CATEGORY_KEY] || 0;
+                updateStarDisplay(savedRating);
+            });
+        });
+        
+        // Load saved rating when end screen is shown
+        const originalEndGame = endGame;
+        endGame = function() {
+            originalEndGame();
+            loadSavedRating();
+        };
         
         // 啟動遊戲
         // window.onload = init; // 改為由按鈕啟動

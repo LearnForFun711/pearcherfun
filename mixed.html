@@ -123,6 +123,20 @@
     <div id="end-screen" class="container" style="display: none;">
         <h1>綜合練習挑戰 - 遊戲結束！</h1>
         <p style="font-size: 1.5em; font-weight: bold;">你的最終分數是: <span id="final-score">0</span></p>
+        
+        <!-- Star Rating Section -->
+        <div id="star-rating-section" style="margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 10px;">
+            <p style="margin-bottom: 10px; font-size: 1.1em;">請為這個挑戰評分：</p>
+            <div id="star-rating" style="display: flex; justify-content: center; gap: 5px;">
+                <span class="star" data-value="1" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="2" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="3" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="4" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+                <span class="star" data-value="5" style="font-size: 2em; cursor: pointer; color: #ddd;">★</span>
+            </div>
+            <p id="rating-message" style="margin-top: 10px; color: #666;"></p>
+        </div>
+        
         <h2>答題記錄</h2>
         <div id="history-log"></div>
         <div style="margin-top: 20px;">
@@ -192,8 +206,58 @@
         function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
         function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
         function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
-        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); loadSavedRating(); }
         function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
+        
+        // Star Rating Functionality
+        const CATEGORY_KEY = 'mixed';
+        const stars = document.querySelectorAll('#star-rating .star');
+        const ratingMessage = document.getElementById('rating-message');
+        
+        function loadSavedRating() {
+            const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+            const savedRating = ratings[CATEGORY_KEY];
+            if (savedRating) {
+                updateStarDisplay(savedRating);
+                ratingMessage.textContent = `你之前給了 ${savedRating} 顆星的評價`;
+            }
+        }
+        
+        function updateStarDisplay(rating) {
+            stars.forEach(star => {
+                const value = parseInt(star.getAttribute('data-value'));
+                star.style.color = value <= rating ? '#ffc107' : '#ddd';
+            });
+        }
+        
+        function saveRating(rating) {
+            const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+            ratings[CATEGORY_KEY] = rating;
+            localStorage.setItem('gameRatings', JSON.stringify(ratings));
+        }
+        
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-value'));
+                updateStarDisplay(rating);
+                saveRating(rating);
+                ratingMessage.textContent = `感謝你的評價！你給了 ${rating} 顆星`;
+            });
+            
+            star.addEventListener('mouseover', function() {
+                const value = parseInt(this.getAttribute('data-value'));
+                stars.forEach(s => {
+                    const sValue = parseInt(s.getAttribute('data-value'));
+                    s.style.color = sValue <= value ? '#ffc107' : '#ddd';
+                });
+            });
+            
+            star.addEventListener('mouseout', function() {
+                const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+                const savedRating = ratings[CATEGORY_KEY] || 0;
+                updateStarDisplay(savedRating);
+            });
+        });
         // window.onload = init; // 改為由按鈕啟動
     </script>
 </body>
