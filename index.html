@@ -162,7 +162,7 @@
                     btn.appendChild(badge);
                     
                     // 顯示最佳分數
-                    if (data.bestScore !== undefined) {
+                    if (typeof data.bestScore === 'number') {
                         scoreDisplay.textContent = '最佳: ' + data.bestScore + ' 分';
                     }
                 }
