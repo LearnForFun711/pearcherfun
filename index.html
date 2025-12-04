@@ -10,6 +10,7 @@
             --primary-dark: #0056b3;
             --light-bg: #f0f7ff;
             --dark-text: #343a40;
+            --success-color: #28a745;
         }
 
         body {
@@ -64,6 +65,7 @@
             align-items: center;
             justify-content: center;
             text-decoration: none; /* 移除超連結底線 */
+            position: relative;
         }
         
         .category-btn:hover {
@@ -75,6 +77,32 @@
             font-size: 1.5em;
             margin-bottom: 5px;
         }
+
+        .progress-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .best-score {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .category-btn:hover .best-score {
+            color: #eee;
+        }
     </style>
 </head>
 <body>
@@ -85,29 +113,65 @@
         <p>準備好測試你的語文能力了嗎？<br>選擇一個類別開始挑戰吧！</p>
         
         <div class="category-container">
-            <a href="metaphor.html" class="category-btn">
+            <a href="metaphor.html" class="category-btn" data-category="metaphor">
                 <div class="category-icon">🎭</div>
                 比擬與比喻
+                <div class="best-score" id="score-metaphor"></div>
             </a>
-            <a href="question.html" class="category-btn">
+            <a href="question.html" class="category-btn" data-category="question">
                 <div class="category-icon">❓</div>
                 設問反問疑問
+                <div class="best-score" id="score-question"></div>
             </a>
-            <a href="parallelism.html" class="category-btn">
+            <a href="parallelism.html" class="category-btn" data-category="parallelism">
                 <div class="category-icon">⚖️</div>
                 排比與對偶
+                <div class="best-score" id="score-parallelism"></div>
             </a>
-            <a href="contrast.html" class="category-btn">
+            <a href="contrast.html" class="category-btn" data-category="contrast">
                 <div class="category-icon">🌗</div>
                 襯托與對比
+                <div class="best-score" id="score-contrast"></div>
             </a>
-            <a href="mixed.html" class="category-btn">
+            <a href="mixed.html" class="category-btn" data-category="mixed">
                 <div class="category-icon">🎯</div>
                 綜合練習
+                <div class="best-score" id="score-mixed"></div>
             </a>
         </div>
     </div>
 
+    <script>
+        // 載入並顯示已開始的專案進度
+        function loadProgress() {
+            const categories = ['metaphor', 'question', 'parallelism', 'contrast', 'mixed'];
+            
+            categories.forEach(category => {
+                const progress = localStorage.getItem('rhetoric_progress_' + category);
+                const btn = document.querySelector(`[data-category="${category}"]`);
+                const scoreDisplay = document.getElementById('score-' + category);
+                
+                if (progress) {
+                    const data = JSON.parse(progress);
+                    
+                    // 添加已開始的標記
+                    const badge = document.createElement('div');
+                    badge.className = 'progress-badge';
+                    badge.textContent = '✓';
+                    badge.title = '已開始';
+                    btn.appendChild(badge);
+                    
+                    // 顯示最佳分數
+                    if (typeof data.bestScore === 'number') {
+                        scoreDisplay.textContent = '最佳: ' + data.bestScore + ' 分';
+                    }
+                }
+            });
+        }
+        
+        // 頁面載入時顯示進度
+        window.onload = loadProgress;
+    </script>
 </body>
 </html>
 
