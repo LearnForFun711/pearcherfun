@@ -75,6 +75,12 @@
             font-size: 1.5em;
             margin-bottom: 5px;
         }
+        
+        .category-rating {
+            margin-top: 8px;
+            font-size: 0.9em;
+            min-height: 1.2em;
+        }
     </style>
 </head>
 <body>
@@ -85,28 +91,58 @@
         <p>準備好測試你的語文能力了嗎？<br>選擇一個類別開始挑戰吧！</p>
         
         <div class="category-container">
-            <a href="metaphor.html" class="category-btn">
+            <a href="metaphor.html" class="category-btn" data-category="metaphor">
                 <div class="category-icon">🎭</div>
                 比擬與比喻
+                <div class="category-rating" id="rating-metaphor"></div>
             </a>
-            <a href="question.html" class="category-btn">
+            <a href="question.html" class="category-btn" data-category="question">
                 <div class="category-icon">❓</div>
                 設問反問疑問
+                <div class="category-rating" id="rating-question"></div>
             </a>
-            <a href="parallelism.html" class="category-btn">
+            <a href="parallelism.html" class="category-btn" data-category="parallelism">
                 <div class="category-icon">⚖️</div>
                 排比與對偶
+                <div class="category-rating" id="rating-parallelism"></div>
             </a>
-            <a href="contrast.html" class="category-btn">
+            <a href="contrast.html" class="category-btn" data-category="contrast">
                 <div class="category-icon">🌗</div>
                 襯托與對比
+                <div class="category-rating" id="rating-contrast"></div>
             </a>
-            <a href="mixed.html" class="category-btn">
+            <a href="mixed.html" class="category-btn" data-category="mixed">
                 <div class="category-icon">🎯</div>
                 綜合練習
+                <div class="category-rating" id="rating-mixed"></div>
             </a>
         </div>
     </div>
+    
+    <script>
+        // Load and display ratings for each category
+        function loadRatings() {
+            const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
+            // Extract categories from DOM elements with data-category attribute
+            const categoryButtons = document.querySelectorAll('.category-btn[data-category]');
+            
+            categoryButtons.forEach(button => {
+                const category = button.getAttribute('data-category');
+                const ratingElement = document.getElementById('rating-' + category);
+                const rating = ratings[category];
+                
+                if (rating && ratingElement) {
+                    let starsHtml = '';
+                    for (let i = 1; i <= 5; i++) {
+                        starsHtml += `<span style="color: ${i <= rating ? '#ffc107' : '#ddd'};">★</span>`;
+                    }
+                    ratingElement.innerHTML = starsHtml;
+                }
+            });
+        }
+        
+        window.onload = loadRatings;
+    </script>
 
 </body>
 </html>
