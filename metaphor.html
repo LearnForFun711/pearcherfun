@@ -351,9 +351,32 @@
         const historyLog = document.getElementById('history-log');
 
         // 開始遊戲
+        // 儲存進度到 localStorage
+        function saveProgress(score) {
+            const category = 'metaphor';
+            const existingProgress = localStorage.getItem('rhetoric_progress_' + category);
+            let bestScore = score;
+            
+            if (existingProgress) {
+                const data = JSON.parse(existingProgress);
+                if (data.bestScore !== undefined && data.bestScore > score) {
+                    bestScore = data.bestScore;
+                }
+            }
+            
+            const progress = {
+                started: true,
+                lastPlayed: new Date().toISOString(),
+                bestScore: bestScore
+            };
+            localStorage.setItem('rhetoric_progress_' + category, JSON.stringify(progress));
+        }
+
         function startGame() {
             introScreen.style.display = 'none';
             gameScreen.style.display = 'block';
+            // 標記已開始此類別
+            saveProgress(0);
             init();
         }
 
@@ -491,6 +514,8 @@
             gameScreen.style.display = 'none';
             endScreen.style.display = 'block';
             finalScoreDisplay.textContent = score;
+            // 儲存最佳分數
+            saveProgress(score);
             renderHistory();
         }
 

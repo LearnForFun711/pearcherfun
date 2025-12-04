@@ -160,9 +160,32 @@
         const introScreen = document.getElementById('intro-screen');
         const gameScreen = document.getElementById('game-screen'); const endScreen = document.getElementById('end-screen'); const sentenceBox = document.getElementById('sentence-box'); const feedback = document.getElementById('feedback'); const explanationBox = document.getElementById('explanation-box'); const optionButtons = document.querySelectorAll('.option-btn'); const scoreDisplay = document.getElementById('score-display'); const livesContainer = document.getElementById('lives-container'); const questionCounter = document.getElementById('question-counter'); const timerBar = document.getElementById('timer-bar'); const finalScoreDisplay = document.getElementById('final-score'); const historyLog = document.getElementById('history-log');
         
+        // 儲存進度到 localStorage
+        function saveProgress(score) {
+            const category = 'contrast';
+            const existingProgress = localStorage.getItem('rhetoric_progress_' + category);
+            let bestScore = score;
+            
+            if (existingProgress) {
+                const data = JSON.parse(existingProgress);
+                if (data.bestScore !== undefined && data.bestScore > score) {
+                    bestScore = data.bestScore;
+                }
+            }
+            
+            const progress = {
+                started: true,
+                lastPlayed: new Date().toISOString(),
+                bestScore: bestScore
+            };
+            localStorage.setItem('rhetoric_progress_' + category, JSON.stringify(progress));
+        }
+
         function startGame() {
             introScreen.style.display = 'none';
             gameScreen.style.display = 'block';
+            // 標記已開始此類別
+            saveProgress(0);
             init();
         }
 
@@ -171,7 +194,7 @@
         function startTimer() { clearInterval(timerInterval); timeRemaining = currentTimerDuration; timerBar.style.transition = 'none'; timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--success-color)'; void timerBar.offsetWidth; timerBar.style.transition = `width ${currentTimerDuration / 1000}s linear, background-color 0.5s`; timerBar.style.width = '0%'; timerInterval = setInterval(() => { timeRemaining -= 100; if(timeRemaining < currentTimerDuration * 0.25) timerBar.style.backgroundColor = 'var(--danger-color)'; else if(timeRemaining < currentTimerDuration * 0.5) timerBar.style.backgroundColor = '#ffc107'; if (timeRemaining <= 0) { checkAnswer(null); } }, 100); }
         function checkAnswer(userAnswer) { clearInterval(timerInterval); const computedStyle = window.getComputedStyle(timerBar); const currentWidth = computedStyle.getPropertyValue('width'); timerBar.style.transition = 'none'; timerBar.style.width = currentWidth; document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true); let wasCorrect = userAnswer === currentQuestion.type; let pointsEarned = 0; if (wasCorrect) { feedback.textContent = '答對了！你真棒！😄'; feedback.className = 'correct'; const timePercentage = timeRemaining / currentTimerDuration; if (timePercentage > 0.75) pointsEarned = 20; else if (timePercentage > 0.50) pointsEarned = 15; else if (timePercentage > 0.25) pointsEarned = 10; else pointsEarned = 5; score += pointsEarned; } else { wrongAnswers++; const hearts = document.querySelectorAll('.heart-icon'); if (hearts[wrongAnswers - 1]) { hearts[wrongAnswers - 1].classList.add('lost'); } feedback.textContent = userAnswer === null ? '時間到！' : '答錯了...'; feedback.innerHTML += ` 正確答案是「${currentQuestion.type}」。`; feedback.className = 'incorrect'; } explanationBox.textContent = currentQuestion.explanation; explanationBox.style.display = 'block'; gameHistory.push({ question: currentQuestion.sentence, userAnswer: userAnswer || '未作答', correctAnswer: currentQuestion.type, wasCorrect: wasCorrect, explanation: currentQuestion.explanation }); updateStats(); if (currentTimerDuration > MIN_TIMER_DURATION) { currentTimerDuration -= TIMER_DECREMENT; } setTimeout(loadQuestion, wasCorrect ? DELAY_CORRECT : DELAY_INCORRECT); }
         function updateStats() { scoreDisplay.textContent = `分數: ${score}`; questionCounter.textContent = `問題 ${questionNumber}/${Math.min(MAX_QUESTIONS, questions.length)}`; }
-        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; renderHistory(); }
+        function endGame() { gameScreen.style.display = 'none'; endScreen.style.display = 'block'; finalScoreDisplay.textContent = score; saveProgress(score); renderHistory(); }
         function renderHistory() { historyLog.innerHTML = ''; gameHistory.forEach(item => { const itemDiv = document.createElement('div'); itemDiv.className = 'history-item'; itemDiv.innerHTML = ` <p><strong>題目:</strong> ${item.question}</p> <p style="color: ${item.wasCorrect ? 'var(--success-color)' : 'var(--danger-color)'}"><strong>你的答案:</strong> ${item.userAnswer}</p> <p><strong>正確答案:</strong> ${item.correctAnswer}</p> <p><strong>原因:</strong> ${item.explanation}</p> `; historyLog.appendChild(itemDiv); }); }
         // window.onload = init; // 改為由按鈕啟動
     </script>
