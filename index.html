@@ -123,9 +123,11 @@
         // Load and display ratings for each category
         function loadRatings() {
             const ratings = JSON.parse(localStorage.getItem('gameRatings') || '{}');
-            const categories = ['metaphor', 'question', 'parallelism', 'contrast', 'mixed'];
+            // Extract categories from DOM elements with data-category attribute
+            const categoryButtons = document.querySelectorAll('.category-btn[data-category]');
             
-            categories.forEach(category => {
+            categoryButtons.forEach(button => {
+                const category = button.getAttribute('data-category');
                 const ratingElement = document.getElementById('rating-' + category);
                 const rating = ratings[category];
                 
